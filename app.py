@@ -259,55 +259,52 @@ Do not rewrite the complete study pack.
     )
 
 
-def refinement_agent(
-    client: Groq,
-    ctx: Dict[str, str],
-    plan: str,
-    content: str,
-    assessment: str,
-    review: str,
-) -> str:
+def refinement_agent(client, ctx, plan, content, assessment, review):
+
+    # Reduce the input size sent to the Refinement Agent
+    context_short = context_text(ctx)[:400]
+    plan_short = plan[:1800]
+    content_short = content[:4000]
+    assessment_short = assessment[:2500]
+    review_short = review[:1200]
+
     prompt = f"""
-{context_summary(ctx)}
+STUDENT CONTEXT:
+{context_short}
 
-LEARNING PLAN
-{plan}
+LEARNING PLAN:
+{plan_short}
 
-CONTENT DRAFT
-{content}
+TEACHING CONTENT:
+{content_short}
 
-ASSESSMENT DRAFT
-{assessment}
+ASSESSMENT:
+{assessment_short}
 
-REVIEW REPORT
-{review}
+REVIEW FEEDBACK:
+{review_short}
 
-Produce the final, corrected, complete study pack. Apply the review report's
-valid corrections while preserving correct material. Resolve inconsistencies
-between explanations, questions and answer key. Do not add unsupported facts.
-If an issue cannot be verified, state the uncertainty rather than guessing.
+Your task is to produce the FINAL REFINED STUDY PACK.
 
-Use these final sections:
-1. Personalized learning plan and learning outcomes
-2. Topic overview
-3. Detailed study notes and key concepts
-4. Worked examples (where relevant)
-5. Important points to remember
-6. Flashcards
-7. Practice quiz
-8. Answer key with explanations
-9. Common mistakes
-10. Revision timetable
-11. Self-assessment checklist
-12. Further learning suggestions
+Instructions:
+1. Apply the important corrections identified by the Review Agent.
+2. Preserve the original learning objectives.
+3. Keep explanations clear and beginner-friendly.
+4. Ensure assessment answers are consistent.
+5. Remove unnecessary repetition.
+6. Keep the study schedule practical.
+7. Organize the final output using clear Markdown headings.
 
-Use readable Markdown and {ctx['language']}. Make the output self-contained.
+Do not explain the workflow.
+Return only the final refined study pack.
 """
+
     return call_ai(
         client,
         "Refinement Agent",
-        "You are an expert editor and tutor. Deliver a coherent, polished final study pack.",
-        prompt,
+        "You are an expert educational content editor. "
+        "Create a polished, accurate, well-organized final study pack.",
+        prompt
     )
 
 
