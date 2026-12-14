@@ -1,51 +1,93 @@
-# Multi-Stage AI Study Pack Generator
+# AI Study Pack Generator
 
-A Python + Streamlit application that generates personalized study packs through a five-stage AI workflow powered by the Groq API.
+A Python-based educational application that generates personalized study packs through a five-stage AI workflow powered by the Groq API and Streamlit.
 
-## Workflow
-
-1. **Planning Agent**: interprets the student profile and builds learning outcomes, topic sequence, and a realistic schedule.
-2. **Content Generation Agent**: creates structured explanations, definitions, examples, and revision notes based on the plan.
-3. **Assessment Agent**: creates flashcards, quiz questions, and answer keys aligned with the learning content.
-4. **Review Agent**: checks alignment, clarity, completeness, internal consistency, and assessment quality.
-5. **Refinement Agent**: applies valid review feedback and generates the final, self-contained study pack.
-
-### Context passing
-
-A shared student context object contains the topic, level, available time, language, learning style, uploaded notes, and extra instructions. Each stage receives this context plus the relevant outputs from earlier stages. This maintains continuity across the workflow.
-
-### Error handling
-
-- API key validation before starting.
-- Each AI stage has bounded retries.
-- Empty provider responses are treated as errors.
-- A failed required stage stops the pipeline and displays the stage-specific error.
-- The user can retry the workflow from the Streamlit interface.
-- API keys are read from Streamlit Secrets or environment variables, never hard-coded.
+The application adapts learning materials according to the student's topic, current knowledge level, available study time, preferred learning style, and language.
 
 ## Features
 
-- Student topic and level selection.
-- Study duration and daily study-time selection.
-- English, Simple English, Roman Urdu, and Urdu output choices.
-- Learning-style preference.
-- Optional PDF, DOCX, and TXT notes upload.
-- Per-stage progress indicators and expandable outputs.
-- Final Markdown study-pack download.
+- Personalized learning plans and measurable learning outcomes.
+- Structured educational content with explanations and examples.
+- Flashcards, quizzes, and answer keys.
+- Automated quality review and refinement.
+- Support for Simple English, English, Roman Urdu, and Urdu.
+- Optional PDF, DOCX, and TXT study-note uploads.
+- Downloadable final study pack in Markdown format.
+- Stage-by-stage progress tracking and error reporting.
 
-## Run locally
+## Five-Stage AI Workflow
+
+1. **Planning Agent:** Analyzes the student's learning requirements and creates learning objectives, topic sequences, and a realistic study schedule.
+
+2. **Content Generation Agent:** Produces structured educational explanations, definitions, examples, applications, and revision notes based on the learning plan.
+
+3. **Assessment Agent:** Generates flashcards, quiz questions, multiple-choice questions, and answer keys aligned with the teaching content.
+
+4. **Review Agent:** Evaluates the generated material for clarity, completeness, alignment, consistency, and assessment quality.
+
+5. **Refinement Agent:** Uses the review feedback to improve the study pack and generate the final organized output.
+
+### Workflow Architecture
+
+The five stages execute sequentially. Each stage receives the shared student context and relevant outputs from previous stages, maintaining continuity throughout the generation process.
+
+These are specialized LLM workflow stages rather than autonomous agents with independent tools or persistent memory.
+
+## Technology Stack
+
+- **Programming Language:** Python
+- **Frontend:** Streamlit
+- **AI Provider:** Groq API
+- **AI Model:** `openai/gpt-oss-120b`
+- **Document Processing:** pypdf, python-docx
+- **Deployment:** Streamlit Community Cloud
+
+## Project Structure
+
+```text
+ai-study-pack-generator/
+│
+├── app.py
+├── requirements.txt
+└── README.md
+```
+
+## Installation and Local Setup
+
+### 1. Clone the repository
+
+```bash
+git clone YOUR_GITHUB_REPOSITORY_URL
+cd ai-study-pack-generator
+```
+
+### 2. Create a virtual environment
 
 ```bash
 python -m venv .venv
 ```
 
-Activate the environment, then:
+Activate it:
+
+**Windows PowerShell**
+```powershell
+.venv\Scripts\Activate.ps1
+```
+
+**macOS / Linux**
+```bash
+source .venv/bin/activate
+```
+
+### 3. Install dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-Set the API key.
+### 4. Configure the Groq API key
+
+Get an API key from [Groq Console](https://console.groq.com/).
 
 **Windows PowerShell**
 ```powershell
@@ -57,43 +99,66 @@ $env:GROQ_API_KEY="your-groq-api-key"
 export GROQ_API_KEY="your-groq-api-key"
 ```
 
-Start Streamlit:
+Optional model configuration:
+
+```bash
+GROQ_MODEL="openai/gpt-oss-120b"
+```
+
+The application uses `openai/gpt-oss-120b` by default.
+
+### 5. Run the application
 
 ```bash
 streamlit run app.py
 ```
 
-## Deploy on Streamlit Community Cloud
+## Streamlit Community Cloud Deployment
 
-1. Create a GitHub repository.
-2. Upload `app.py`, `requirements.txt`, and `README.md`.
-3. Open https://share.streamlit.io/ and connect GitHub.
-4. Select the repository, branch, and `app.py` as the main file.
-5. Open **App settings → Secrets** and add:
+1. Push the project files to a GitHub repository.
+2. Visit [Streamlit Community Cloud](https://share.streamlit.io/).
+3. Connect your GitHub account.
+4. Select your repository and branch.
+5. Set `app.py` as the application entry point.
+6. Open the application's settings and navigate to Secrets.
+7. Add your Groq API key:
 
 ```toml
 GROQ_API_KEY = "your-groq-api-key"
-# Optional:
-GROQ_MODEL = "llama-3.3-70b-versatile"
+GROQ_MODEL = "openai/gpt-oss-120b"
 ```
 
-6. Deploy the app.
+8. Save the configuration and deploy.
 
-Do not commit API keys to GitHub.
+**Security:** Never upload API keys or other private credentials to GitHub.
 
-## Project structure
+## Error Handling and API Considerations
 
-```text
-ai-study-pack-generator/
-├── app.py
-├── requirements.txt
-└── README.md
-```
+- Validates the API key before starting the workflow.
+- Uses bounded retries for failed AI requests.
+- Detects empty AI responses.
+- Displays stage-specific error messages.
+- Stops the workflow if a required stage fails.
+- Limits the amount of previous-stage text passed to the Review and Refinement Agents to help manage API token usage.
+- API availability and token-per-minute limits depend on the Groq account and selected model.
 
-## Important notes
+## Supported File Formats
 
-- The workflow uses sequential LLM stages, not autonomous agents with independent tools or long-term memory.
-- Generated educational content should be checked against course materials before high-stakes exams.
-- PDF text extraction may not work for scanned/image-only PDFs without OCR.
-- Large notes are truncated to a bounded context size before being sent to the model.
-- API usage and response limits depend on the Groq account and selected model.
+| Format | Extension |
+|---|---|
+| PDF | `.pdf` |
+| Microsoft Word | `.docx` |
+| Text | `.txt` |
+
+PDF extraction uses text extraction and does not include OCR for scanned documents.
+
+## Important Notes
+
+- Generated educational material should be checked against official course materials before high-stakes examinations.
+- Large source documents may be truncated before processing.
+- The application requires an active Groq API key and internet connectivity.
+- Model availability, rate limits, and usage restrictions are controlled by the AI provider.
+
+## License
+
+Add an appropriate open-source license if you intend to distribute this project publicly.
