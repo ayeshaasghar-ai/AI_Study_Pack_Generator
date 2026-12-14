@@ -198,43 +198,52 @@ Use {ctx['language']}.
     )
 
 
-def review_agent(
-    client: Groq, ctx: Dict[str, str], plan: str, content: str, assessment: str
-) -> str:
+def review_agent(client, ctx, plan, content, assessment):
+
+    # Limit the amount of previous output sent to the reviewer
+    plan_short = plan[:3500]
+    content_short = content[:8500]
+    assessment_short = assessment[:6500]
+
     prompt = f"""
-{context_summary(ctx)}
+{context_text(ctx)[:1200]}
 
-PLANNING OUTPUT
-{plan}
+LEARNING PLAN:
+{plan_short}
 
-CONTENT OUTPUT
-{content}
+TEACHING CONTENT:
+{content_short}
 
-ASSESSMENT OUTPUT
-{assessment}
+ASSESSMENT:
+{assessment_short}
 
-Perform a quality review of the complete study pack draft. Check:
-- Alignment with the student's level, topic, duration and learning outcomes.
-- Coverage, clarity, organization and readability.
-- Factual consistency within the supplied draft.
-- Whether quiz questions are answerable from the content.
-- Whether MCQ options and answer key are internally consistent.
-- Whether the study schedule is realistic.
-- Duplications, missing sections, ambiguous wording and unsupported claims.
+Review the study pack draft.
+
+Check:
+1. Alignment with learning objectives.
+2. Content completeness and clarity.
+3. Consistency between explanations and questions.
+4. MCQ answer-key consistency.
+5. Study schedule feasibility.
+6. Missing or duplicated information.
+7. Unsupported claims.
 
 Return:
 A. Overall status: PASS or NEEDS REVISION.
-B. A numbered list of specific issues, quoting only short phrases when useful.
-C. A prioritized correction list.
-D. Sections that are already satisfactory.
+B. Specific issues identified.
+C. Prioritized corrections.
+D. Sections that are satisfactory.
 
-Be specific. Do not rewrite the whole pack in this stage. Use {ctx['language']}.
+Keep your review concise.
+Do not rewrite the complete study pack.
 """
+
     return call_ai(
         client,
         "Review Agent",
-        "You are a strict educational quality reviewer. Identify concrete issues without inventing problems.",
-        prompt,
+        "You are an educational quality reviewer. "
+        "Analyze the supplied material carefully and provide concise feedback.",
+        prompt
     )
 
 
