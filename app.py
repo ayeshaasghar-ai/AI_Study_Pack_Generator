@@ -198,6 +198,18 @@ Use {ctx['language']}.
     )
 
 
+def context_text(ctx):
+    """Convert the student context into readable text."""
+    if isinstance(ctx, dict):
+        return "\n".join(
+            f"{key.replace('_', ' ').title()}: {value}"
+            for key, value in ctx.items()
+            if value is not None and value != ""
+        )
+
+    return str(ctx)
+
+
 def review_agent(client, ctx, plan, content, assessment):
 
     # Limit the amount of previous output sent to the reviewer
